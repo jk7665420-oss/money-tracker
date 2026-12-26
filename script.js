@@ -83,12 +83,23 @@ const monthFormatter = new Intl.DateTimeFormat("en-IN", {
  * -------------------------------------------------------------------------- */
 
 /**
+ * Rounds currency calculations to 2 decimal places and normalizes -0 to 0.
+ * Prevents floating-point artifacts like 0.30000000000000004 or -₹0.00.
+ * @param {number} value
+ * @returns {number}
+ */
+function roundCurrency(value) {
+  const rounded = Math.round(value * 100) / 100;
+  return rounded === 0 ? 0 : rounded;
+}
+
+/**
  * Formats a numeric value as Indian Rupees (e.g., ₹12,500.00).
  * @param {number} amount
  * @returns {string}
  */
 function formatCurrency(amount) {
-  return currencyFormatter.format(amount);
+  return currencyFormatter.format(roundCurrency(amount));
 }
 
 /**
@@ -314,8 +325,8 @@ function getValidatedTransactionData(elements) {
     return { valid: false, error: "Please select a valid category." };
   }
 
-  if (!date) {
-    return { valid: false, error: "Please choose a transaction date." };
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !parseISODate(date)) {
+    return { valid: false, error: "Please choose a valid transaction date." };
   }
 
   if (!description) {
@@ -326,7 +337,7 @@ function getValidatedTransactionData(elements) {
     valid: true,
     data: {
       type,
-      amount: Math.round(amount * 100) / 100,
+      amount: roundCurrency(amount),
       category,
       date,
       description,
@@ -341,9 +352,10 @@ function getValidatedTransactionData(elements) {
  * @returns {number}
  */
 function calculateTotalByType(list, type) {
-  return list
+  const total = list
     .filter((transaction) => transaction.type === type)
     .reduce((sum, transaction) => sum + transaction.amount, 0);
+  return roundCurrency(total);
 }
 
 /**
@@ -353,10 +365,28 @@ function calculateTotalByType(list, type) {
 function calculateSummary(list) {
   const totalIncome = calculateTotalByType(list, "income");
   const totalExpenses = calculateTotalByType(list, "expense");
-  const balance = totalIncome - totalExpenses;
-  const savings = totalIncome - totalExpenses;
+  const balance = roundCurrency(totalIncome - totalExpenses);
+  const savings = roundCurrency(totalIncome - totalExpenses);
 
   return { totalIncome, totalExpenses, balance, savings };
+}
+
+/**
+ * Checks if an identical transaction already exists in the list.
+ * Matches type, amount, category, date, and case-insensitive description.
+ * @param {object} data
+ * @returns {object | undefined}
+ */
+function findDuplicateTransaction(data) {
+  const normalizedDesc = data.description.trim().toLowerCase();
+  return transactions.find(
+    (item) =>
+      item.type === data.type &&
+      roundCurrency(item.amount) === roundCurrency(data.amount) &&
+      item.category === data.category &&
+      item.date === data.date &&
+      item.description.trim().toLowerCase() === normalizedDesc
+  );
 }
 
 /**
@@ -531,7 +561,7 @@ function isValidTransaction(item) {
     typeof item.category === "string" &&
     CATEGORIES.includes(item.category) &&
     typeof item.date === "string" &&
-    item.date.trim() !== "" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
     typeof item.description === "string" &&
     item.description.trim() !== ""
   );
@@ -683,10 +713,16 @@ function deleteTransaction(id) {
 function updateSummaryCards(elements) {
   const { totalIncome, totalExpenses, balance, savings } = calculateSummary(transactions);
 
-  if (elements.totalBalance) elements.totalBalance.textContent = formatCurrency(balance);
+  if (elements.totalBalance) {
+    elements.totalBalance.textContent = formatCurrency(balance);
+    elements.totalBalance.classList.toggle("is-negative", balance < 0);
+  }
   if (elements.totalIncome) elements.totalIncome.textContent = formatCurrency(totalIncome);
   if (elements.totalExpenses) elements.totalExpenses.textContent = formatCurrency(totalExpenses);
-  if (elements.totalSavings) elements.totalSavings.textContent = formatCurrency(savings);
+  if (elements.totalSavings) {
+    elements.totalSavings.textContent = formatCurrency(savings);
+    elements.totalSavings.classList.toggle("is-negative", savings < 0);
+  }
 }
 
 /**
@@ -754,7 +790,14 @@ function renderTransactions(elements) {
 
     const titleEl = elements.emptyState.querySelector(".empty-state-title");
     const textEl = elements.emptyState.querySelector(".empty-state-text");
-    if (totalCount > 0 && shownCount === 0) {
+    const hasInvalidDateRange =
+      Boolean(activeFilters.dateFrom && activeFilters.dateTo) &&
+      activeFilters.dateFrom > activeFilters.dateTo;
+
+    if (hasInvalidDateRange) {
+      if (titleEl) titleEl.textContent = "Invalid date range";
+      if (textEl) textEl.textContent = "From Date cannot be later than To Date. Please adjust the dates.";
+    } else if (totalCount > 0 && shownCount === 0) {
       if (titleEl) titleEl.textContent = "No matching transactions";
       if (textEl) textEl.textContent = "Try adjusting your search or clearing the active filters.";
     } else {
@@ -848,7 +891,10 @@ function renderReportsSummary(elements) {
 
   if (elements.monthlyIncome) elements.monthlyIncome.textContent = formatCurrency(monthlyIncome);
   if (elements.monthlyExpenses) elements.monthlyExpenses.textContent = formatCurrency(monthlyExpenses);
-  if (elements.monthlyNet) elements.monthlyNet.textContent = formatCurrency(monthlyNet);
+  if (elements.monthlyNet) {
+    elements.monthlyNet.textContent = formatCurrency(monthlyNet);
+    elements.monthlyNet.classList.toggle("is-negative", monthlyNet < 0);
+  }
   if (elements.monthlyCount) elements.monthlyCount.textContent = String(monthTransactions.length);
   if (elements.weeklyExpenses) elements.weeklyExpenses.textContent = formatCurrency(weeklyExpenses);
   if (elements.yearlyExpenses) elements.yearlyExpenses.textContent = formatCurrency(yearlyExpenses);
@@ -1061,6 +1107,17 @@ function handleFormSubmit(event, elements) {
   if (!result.valid) {
     setFormFeedback(elements.feedback, result.error, "error");
     return;
+  }
+
+  const duplicate = findDuplicateTransaction(result.data);
+  if (duplicate) {
+    const confirmDuplicate = window.confirm(
+      `A matching transaction already exists:\n\n${duplicate.description} (${capitalize(duplicate.type)} - ${formatCurrency(duplicate.amount)} on ${formatDate(duplicate.date)})\n\nDo you still want to add it?`
+    );
+    if (!confirmDuplicate) {
+      setFormFeedback(elements.feedback, "Duplicate transaction was not added.", "error");
+      return;
+    }
   }
 
   const saveResult = addTransaction(result.data);

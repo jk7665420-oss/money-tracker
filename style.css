@@ -1441,6 +1441,12 @@ select {
   }
 }
 
+.summary-card--balance .summary-value.is-negative,
+.summary-card--savings .summary-value.is-negative,
+.report-kpi--net .report-kpi-value.is-negative {
+  color: var(--color-expense);
+}
+
 /* 15. Accessibility: Respect Reduced Motion Preferences
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
