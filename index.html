@@ -9,137 +9,315 @@
   <script src="script.js" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">&#36;</span>
-        <div>
-          <h1 class="brand-title">Money Tracker</h1>
-          <p class="brand-tagline">Personal Finance Management</p>
+  <div class="app-shell">
+    <!-- Site Header -->
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <div class="header-left">
+          <button
+            type="button"
+            id="sidebar-toggle"
+            class="sidebar-toggle"
+            aria-label="Toggle navigation menu"
+            aria-controls="sidebar"
+            aria-expanded="false"
+          >
+            <span class="toggle-bar" aria-hidden="true"></span>
+            <span class="toggle-bar" aria-hidden="true"></span>
+            <span class="toggle-bar" aria-hidden="true"></span>
+          </button>
+
+          <a href="#dashboard" class="brand" aria-label="Money Tracker Home">
+            <span class="brand-mark" aria-hidden="true">&#36;</span>
+            <span class="brand-text">
+              <span class="brand-title">Money Tracker</span>
+              <span class="brand-tagline">Personal Finance Management</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="header-actions" id="header-actions">
+          <p class="header-period" id="current-period">Overview</p>
         </div>
       </div>
+    </header>
 
-      <nav class="site-nav" aria-label="Planned modules">
-        <ul class="nav-list">
-          <li><a class="nav-link is-active" href="#dashboard" aria-current="location">Dashboard</a></li>
-          <li><a class="nav-link" href="#income">Income</a></li>
-          <li><a class="nav-link" href="#expenses">Expenses</a></li>
-          <li><a class="nav-link" href="#transactions">Transactions</a></li>
-          <li><a class="nav-link" href="#categories">Categories</a></li>
-          <li><a class="nav-link" href="#reports">Reports</a></li>
-          <li><a class="nav-link" href="#savings">Savings</a></li>
-        </ul>
-      </nav>
+    <!-- App Workspace (Sidebar + Main Content) -->
+    <div class="app-body">
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+        <nav class="sidebar-nav" id="sidebar-nav" aria-label="Primary navigation">
+          <ul class="nav-list">
+            <li>
+              <a class="nav-link is-active" href="#dashboard" data-section="dashboard" aria-current="location">
+                Dashboard
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#transactions" data-section="transactions">
+                Transactions
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#income" data-section="income">
+                Income
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#expenses" data-section="expenses">
+                Expenses
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#categories" data-section="categories">
+                Categories
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#reports" data-section="reports">
+                Reports
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#savings" data-section="savings">
+                Savings
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#settings" data-section="settings">
+                Settings
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="site-main" id="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="dashboard-section" aria-labelledby="dashboard-heading">
+          <header class="page-header">
+            <div>
+              <h1 id="dashboard-heading" class="page-title">Dashboard</h1>
+              <p class="page-subtitle">
+                Track your balance, income, expenses, savings, and recent transactions in one place.
+              </p>
+            </div>
+          </header>
+
+          <!-- Summary Cards -->
+          <section class="summary-section" aria-labelledby="summary-heading">
+            <h2 id="summary-heading" class="section-title">Financial Summary</h2>
+
+            <div class="summary-grid">
+              <article id="card-balance" class="summary-card summary-card--balance">
+                <h3 class="summary-label">Total Balance</h3>
+                <p id="total-balance" class="summary-value">$0.00</p>
+                <p id="balance-note" class="summary-note">Income minus expenses</p>
+              </article>
+
+              <article id="card-income" class="summary-card summary-card--income">
+                <h3 class="summary-label">Total Income</h3>
+                <p id="total-income" class="summary-value">$0.00</p>
+                <p id="income-note" class="summary-note">All recorded earnings</p>
+              </article>
+
+              <article id="card-expenses" class="summary-card summary-card--expenses">
+                <h3 class="summary-label">Total Expenses</h3>
+                <p id="total-expenses" class="summary-value">$0.00</p>
+                <p id="expenses-note" class="summary-note">All recorded spending</p>
+              </article>
+
+              <article id="card-savings" class="summary-card summary-card--savings">
+                <h3 class="summary-label">Total Savings</h3>
+                <p id="total-savings" class="summary-value">$0.00</p>
+                <p id="savings-note" class="summary-note">Total saved funds</p>
+              </article>
+            </div>
+          </section>
+
+          <!-- Add Transaction Form -->
+          <section id="add-transaction" class="panel-section" aria-labelledby="add-transaction-heading">
+            <div class="section-header">
+              <h2 id="add-transaction-heading" class="section-title">Add Transaction</h2>
+              <p class="section-subtitle">
+                Enter transaction details below. Calculation and saving logic will be connected in a later phase.
+              </p>
+            </div>
+
+            <form id="transaction-form" class="transaction-form" novalidate>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="transaction-type" class="form-label">Transaction Type</label>
+                  <select id="transaction-type" name="type" class="form-control" required>
+                    <option value="">Select type</option>
+                    <option value="income">Income</option>
+                    <option value="expense">Expense</option>
+                    <option value="savings">Savings</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="transaction-amount" class="form-label">Amount</label>
+                  <input
+                    type="number"
+                    id="transaction-amount"
+                    name="amount"
+                    class="form-control"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="0.00"
+                    required
+                  >
+                </div>
+
+                <div class="form-group">
+                  <label for="transaction-category" class="form-label">Category</label>
+                  <select id="transaction-category" name="category" class="form-control" required>
+                    <option value="">Select category</option>
+                    <optgroup label="Income">
+                      <option value="salary">Salary</option>
+                      <option value="freelance">Freelance</option>
+                      <option value="investments">Investments</option>
+                      <option value="other-income">Other Income</option>
+                    </optgroup>
+                    <optgroup label="Expenses">
+                      <option value="food">Food &amp; Dining</option>
+                      <option value="transport">Transport</option>
+                      <option value="housing">Housing &amp; Rent</option>
+                      <option value="utilities">Utilities</option>
+                      <option value="healthcare">Healthcare</option>
+                      <option value="entertainment">Entertainment</option>
+                      <option value="shopping">Shopping</option>
+                      <option value="other-expense">Other Expense</option>
+                    </optgroup>
+                    <optgroup label="Savings">
+                      <option value="emergency-fund">Emergency Fund</option>
+                      <option value="vacation">Vacation</option>
+                      <option value="retirement">Retirement</option>
+                      <option value="general-savings">General Savings</option>
+                    </optgroup>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="transaction-date" class="form-label">Date</label>
+                  <input
+                    type="date"
+                    id="transaction-date"
+                    name="date"
+                    class="form-control"
+                    required
+                  >
+                </div>
+
+                <div class="form-group form-group--full">
+                  <label for="transaction-description" class="form-label">Description</label>
+                  <input
+                    type="text"
+                    id="transaction-description"
+                    name="description"
+                    class="form-control"
+                    maxlength="100"
+                    placeholder="e.g., Monthly salary or grocery shopping"
+                    required
+                  >
+                </div>
+              </div>
+
+              <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+
+              <div class="form-actions">
+                <button type="submit" id="submit-transaction-btn" class="btn btn-primary">
+                  Add Transaction
+                </button>
+                <button type="reset" id="reset-transaction-btn" class="btn btn-secondary">
+                  Clear Form
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Recent Transactions Section -->
+          <section id="transactions" class="panel-section" aria-labelledby="recent-transactions-heading">
+            <div class="section-header section-header--inline">
+              <div>
+                <h2 id="recent-transactions-heading" class="section-title">Recent Transactions</h2>
+                <p class="section-subtitle">
+                  Your latest recorded income, expense, and savings entries.
+                </p>
+              </div>
+              <span id="transaction-count" class="count-badge">0 transactions</span>
+            </div>
+
+            <div class="table-wrapper">
+              <table id="transactions-table" class="transactions-table">
+                <caption class="table-caption">Recent financial transactions</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Amount</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="transactions-tbody">
+                  <!-- Transaction rows will be inserted dynamically with JavaScript -->
+                </tbody>
+              </table>
+            </div>
+
+            <div id="transactions-empty-state" class="empty-state" role="status" aria-live="polite">
+              <h3 class="empty-state-title">No transactions yet</h3>
+              <p class="empty-state-text">
+                Add your first transaction using the form above to see it listed here.
+              </p>
+            </div>
+          </section>
+        </section>
+
+        <!-- Placeholder Sections for Future Module Views -->
+        <section id="income" class="module-placeholder" aria-labelledby="income-heading">
+          <h2 id="income-heading" class="section-title">Income</h2>
+          <p class="section-subtitle">Dedicated income tracking view will be developed in a future phase.</p>
+        </section>
+
+        <section id="expenses" class="module-placeholder" aria-labelledby="expenses-heading">
+          <h2 id="expenses-heading" class="section-title">Expenses</h2>
+          <p class="section-subtitle">Dedicated expense management view will be developed in a future phase.</p>
+        </section>
+
+        <section id="categories" class="module-placeholder" aria-labelledby="categories-heading">
+          <h2 id="categories-heading" class="section-title">Categories</h2>
+          <p class="section-subtitle">Custom category management will be developed in a future phase.</p>
+        </section>
+
+        <section id="reports" class="module-placeholder" aria-labelledby="reports-heading">
+          <h2 id="reports-heading" class="section-title">Reports</h2>
+          <p class="section-subtitle">Monthly and category-wise financial reports will be developed in a future phase.</p>
+        </section>
+
+        <section id="savings" class="module-placeholder" aria-labelledby="savings-heading">
+          <h2 id="savings-heading" class="section-title">Savings</h2>
+          <p class="section-subtitle">Savings goals and progress tracking will be developed in a future phase.</p>
+        </section>
+
+        <section id="settings" class="module-placeholder" aria-labelledby="settings-heading">
+          <h2 id="settings-heading" class="section-title">Settings</h2>
+          <p class="section-subtitle">Currency, theme, and data preferences will be developed in a future phase.</p>
+        </section>
+      </main>
     </div>
-  </header>
 
-  <main class="site-main">
-    <div class="container">
-      <section class="intro-banner" aria-labelledby="intro-heading">
-        <span class="phase-badge">Phase 1: Planning &amp; Initial Setup</span>
-        <h2 id="intro-heading" class="intro-title">Project Foundation Ready</h2>
-        <p class="intro-text">
-          This starter layout establishes the HTML5 structure, base stylesheet, and modular
-          JavaScript entry point for Money Tracker. Individual features will be built step by
-          step in upcoming phases using pure HTML, CSS, and Vanilla JavaScript.
-        </p>
-      </section>
-
-      <section class="modules-section" aria-labelledby="modules-heading">
-        <div class="section-header">
-          <h2 id="modules-heading" class="section-title">Planned Website Modules</h2>
-          <p class="section-subtitle">
-            Each section below is a placeholder defining the scope of Money Tracker.
-          </p>
-        </div>
-
-        <div class="modules-grid">
-          <article id="dashboard" class="module-card">
-            <div class="module-card-header">
-              <h3 class="module-title">Dashboard</h3>
-              <span class="status-tag">Planned</span>
-            </div>
-            <p class="module-description">
-              High-level financial overview showing total balance, monthly income, total expenses,
-              and recent activity at a glance.
-            </p>
-          </article>
-
-          <article id="income" class="module-card">
-            <div class="module-card-header">
-              <h3 class="module-title">Income</h3>
-              <span class="status-tag">Planned</span>
-            </div>
-            <p class="module-description">
-              Record and manage money received from salary, freelance work, investments, and other
-              income sources.
-            </p>
-          </article>
-
-          <article id="expenses" class="module-card">
-            <div class="module-card-header">
-              <h3 class="module-title">Expenses</h3>
-              <span class="status-tag">Planned</span>
-            </div>
-            <p class="module-description">
-              Log daily spending, track bills and recurring costs, and keep everyday expenses under
-              control.
-            </p>
-          </article>
-
-          <article id="transactions" class="module-card">
-            <div class="module-card-header">
-              <h3 class="module-title">Transactions</h3>
-              <span class="status-tag">Planned</span>
-            </div>
-            <p class="module-description">
-              Unified history of all income and expense entries with planned search, filtering,
-              editing, and deletion.
-            </p>
-          </article>
-
-          <article id="categories" class="module-card">
-            <div class="module-card-header">
-              <h3 class="module-title">Categories</h3>
-              <span class="status-tag">Planned</span>
-            </div>
-            <p class="module-description">
-              Organize transactions into clear groups such as Food, Transport, Rent, Utilities,
-              Health, and Entertainment.
-            </p>
-          </article>
-
-          <article id="reports" class="module-card">
-            <div class="module-card-header">
-              <h3 class="module-title">Reports</h3>
-              <span class="status-tag">Planned</span>
-            </div>
-            <p class="module-description">
-              Monthly and category-wise summaries to compare income versus spending and identify
-              financial trends.
-            </p>
-          </article>
-
-          <article id="savings" class="module-card">
-            <div class="module-card-header">
-              <h3 class="module-title">Savings</h3>
-              <span class="status-tag">Planned</span>
-            </div>
-            <p class="module-description">
-              Set personal savings goals, track contributions over time, and monitor progress
-              toward target amounts.
-            </p>
-          </article>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>&copy; <span id="current-year">2026</span> Money Tracker. Built with HTML, CSS &amp; Vanilla JavaScript.</p>
-      <p class="footer-note">Phase 1 &mdash; Setup Complete</p>
-    </div>
-  </footer>
+    <!-- Site Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p>&copy; <span id="current-year">2026</span> Money Tracker. Built with HTML, CSS &amp; Vanilla JavaScript.</p>
+        <p class="footer-note">Phase 2 &mdash; HTML Structure</p>
+      </div>
+    </footer>
+  </div>
 </body>
 </html>
