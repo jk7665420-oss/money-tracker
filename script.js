@@ -11,8 +11,8 @@
 
 const APP_CONFIG = {
   name: "Money Tracker",
-  phase: 6,
-  version: "0.6.0",
+  phase: 8,
+  version: "1.0.0",
 };
 
 const STORAGE_KEY = "money_tracker_transactions";
@@ -1385,8 +1385,6 @@ function initApp() {
 
   setupFilterListeners(elements);
   setupSavingsGoalListeners(elements);
-
-  console.info(`${APP_CONFIG.name} v${APP_CONFIG.version} (Phase ${APP_CONFIG.phase}) ready.`);
 }
 
 document.addEventListener("DOMContentLoaded", initApp);
