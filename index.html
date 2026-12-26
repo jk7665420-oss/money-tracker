@@ -6,6 +6,7 @@
   <meta name="description" content="Money Tracker - Personal finance management website built with HTML, CSS, and Vanilla JavaScript.">
   <title>Money Tracker</title>
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -244,10 +245,55 @@
               <div>
                 <h2 id="recent-transactions-heading" class="section-title">Recent Transactions</h2>
                 <p class="section-subtitle">
-                  Your latest recorded income, expense, and savings entries.
+                  Search, filter, and manage your recorded income and expense entries.
                 </p>
               </div>
               <span id="transaction-count" class="count-badge">0 transactions</span>
+            </div>
+
+            <!-- Transaction Search & Filters (filters view only; LocalStorage stays intact) -->
+            <div class="filter-bar" aria-label="Filter transactions">
+              <div class="form-group filter-group filter-group--search">
+                <label for="filter-search" class="form-label">Search</label>
+                <input
+                  type="search"
+                  id="filter-search"
+                  class="form-control"
+                  placeholder="Search by description..."
+                >
+              </div>
+
+              <div class="form-group filter-group">
+                <label for="filter-type" class="form-label">Type</label>
+                <select id="filter-type" class="form-control">
+                  <option value="all">All Types</option>
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                </select>
+              </div>
+
+              <div class="form-group filter-group">
+                <label for="filter-category" class="form-label">Category</label>
+                <select id="filter-category" class="form-control">
+                  <option value="all">All Categories</option>
+                </select>
+              </div>
+
+              <div class="form-group filter-group">
+                <label for="filter-date-from" class="form-label">From Date</label>
+                <input type="date" id="filter-date-from" class="form-control">
+              </div>
+
+              <div class="form-group filter-group">
+                <label for="filter-date-to" class="form-label">To Date</label>
+                <input type="date" id="filter-date-to" class="form-control">
+              </div>
+
+              <div class="filter-actions">
+                <button type="button" id="clear-filters-btn" class="btn btn-secondary">
+                  Clear Filters
+                </button>
+              </div>
             </div>
 
             <div class="table-wrapper">
@@ -289,19 +335,175 @@
           <p class="section-subtitle">Dedicated expense management view will be developed in a future phase.</p>
         </section>
 
-        <section id="categories" class="module-placeholder" aria-labelledby="categories-heading">
-          <h2 id="categories-heading" class="section-title">Categories</h2>
-          <p class="section-subtitle">Custom category management will be developed in a future phase.</p>
+        <section id="categories" class="panel-section" aria-labelledby="categories-heading">
+          <div class="section-header">
+            <h2 id="categories-heading" class="section-title">Categories &amp; Expense Breakdown</h2>
+            <p class="section-subtitle">
+              Track how your expenses are distributed across categories. Select any category to filter transactions.
+            </p>
+          </div>
+          <div id="category-breakdown" class="category-grid">
+            <!-- Category cards rendered dynamically by JavaScript -->
+          </div>
         </section>
 
-        <section id="reports" class="module-placeholder" aria-labelledby="reports-heading">
-          <h2 id="reports-heading" class="section-title">Reports</h2>
-          <p class="section-subtitle">Monthly and category-wise financial reports will be developed in a future phase.</p>
+        <section id="reports" class="panel-section" aria-labelledby="reports-heading">
+          <div class="section-header section-header--inline">
+            <div>
+              <h2 id="reports-heading" class="section-title">Financial Reports</h2>
+              <p class="section-subtitle">
+                Monthly summary, weekly and yearly expense totals, and interactive charts.
+              </p>
+            </div>
+            <div class="report-month-picker">
+              <label for="report-month" class="form-label">Report Month</label>
+              <input type="month" id="report-month" class="form-control">
+            </div>
+          </div>
+
+          <!-- Monthly Financial Summary -->
+          <div class="report-summary-grid" aria-label="Monthly financial summary">
+            <article class="report-kpi report-kpi--income">
+              <h3 class="report-kpi-label">Monthly Income</h3>
+              <p id="monthly-income" class="report-kpi-value">₹0.00</p>
+            </article>
+            <article class="report-kpi report-kpi--expense">
+              <h3 class="report-kpi-label">Monthly Expenses</h3>
+              <p id="monthly-expenses" class="report-kpi-value">₹0.00</p>
+            </article>
+            <article class="report-kpi report-kpi--net">
+              <h3 class="report-kpi-label">Monthly Net</h3>
+              <p id="monthly-net" class="report-kpi-value">₹0.00</p>
+            </article>
+            <article class="report-kpi">
+              <h3 class="report-kpi-label">Monthly Entries</h3>
+              <p id="monthly-count" class="report-kpi-value">0</p>
+            </article>
+          </div>
+
+          <!-- Weekly & Yearly Expense Summaries -->
+          <div class="report-strip" aria-label="Weekly and yearly expense summaries">
+            <article class="report-strip-item">
+              <span class="report-strip-label">Weekly Expenses (Last 7 Days)</span>
+              <strong id="weekly-expenses" class="report-strip-value amount--expense">₹0.00</strong>
+            </article>
+            <article class="report-strip-item">
+              <span class="report-strip-label" id="yearly-expenses-label">Yearly Expenses</span>
+              <strong id="yearly-expenses" class="report-strip-value amount--expense">₹0.00</strong>
+            </article>
+          </div>
+
+          <!-- Interactive Charts -->
+          <div class="charts-grid">
+            <article class="chart-card">
+              <h3 class="chart-title">Category-wise Expenses</h3>
+              <p class="chart-subtitle">Distribution of all recorded expense entries</p>
+              <div class="chart-container">
+                <canvas id="category-pie-chart" aria-label="Category-wise expenses pie chart" role="img"></canvas>
+                <div id="pie-chart-empty" class="chart-empty-state">
+                  Add an expense transaction to view the category pie chart.
+                </div>
+              </div>
+            </article>
+
+            <article class="chart-card">
+              <h3 class="chart-title">Monthly Income vs Expenses</h3>
+              <p class="chart-subtitle">Month-by-month comparison across your saved data</p>
+              <div class="chart-container">
+                <canvas id="monthly-bar-chart" aria-label="Monthly income versus expenses bar chart" role="img"></canvas>
+                <div id="bar-chart-empty" class="chart-empty-state">
+                  Add transactions to compare monthly income and expenses.
+                </div>
+              </div>
+            </article>
+          </div>
         </section>
 
-        <section id="savings" class="module-placeholder" aria-labelledby="savings-heading">
-          <h2 id="savings-heading" class="section-title">Savings</h2>
-          <p class="section-subtitle">Savings goals and progress tracking will be developed in a future phase.</p>
+        <section id="savings" class="panel-section" aria-labelledby="savings-heading">
+          <div class="section-header">
+            <h2 id="savings-heading" class="section-title">Savings Goal</h2>
+            <p class="section-subtitle">
+              Set a savings target, log saved amounts, and monitor your progress. Saved automatically in your browser.
+            </p>
+          </div>
+
+          <div class="savings-layout">
+            <div class="savings-progress-card">
+              <div class="savings-stats-grid">
+                <div class="savings-stat">
+                  <span class="savings-stat-label">Target Amount</span>
+                  <strong id="goal-target-display" class="savings-stat-value">₹0.00</strong>
+                </div>
+                <div class="savings-stat">
+                  <span class="savings-stat-label">Amount Saved</span>
+                  <strong id="goal-saved-display" class="savings-stat-value amount--income">₹0.00</strong>
+                </div>
+                <div class="savings-stat">
+                  <span class="savings-stat-label">Remaining</span>
+                  <strong id="goal-remaining-display" class="savings-stat-value">₹0.00</strong>
+                </div>
+                <div class="savings-stat">
+                  <span class="savings-stat-label">Progress</span>
+                  <strong id="goal-progress-percent" class="savings-stat-value">0%</strong>
+                </div>
+              </div>
+
+              <div
+                id="goal-progressbar"
+                class="progress-track"
+                role="progressbar"
+                aria-label="Savings goal progress"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <div id="goal-progress-fill" class="progress-fill"></div>
+              </div>
+
+              <p id="goal-status-text" class="savings-status">
+                Set a savings target to start tracking your progress.
+              </p>
+            </div>
+
+            <div class="savings-forms">
+              <form id="savings-target-form" class="savings-form" novalidate>
+                <div class="form-group">
+                  <label for="goal-target-input" class="form-label">Savings Target (₹)</label>
+                  <input
+                    type="number"
+                    id="goal-target-input"
+                    class="form-control"
+                    min="1"
+                    step="0.01"
+                    placeholder="e.g., 50000"
+                    required
+                  >
+                </div>
+                <button type="submit" class="btn btn-primary">Save Target</button>
+              </form>
+
+              <form id="savings-add-form" class="savings-form" novalidate>
+                <div class="form-group">
+                  <label for="goal-add-input" class="form-label">Add Saved Amount (₹)</label>
+                  <input
+                    type="number"
+                    id="goal-add-input"
+                    class="form-control"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="e.g., 2500"
+                    required
+                  >
+                </div>
+                <div class="savings-form-actions">
+                  <button type="submit" class="btn btn-primary">Add Savings</button>
+                  <button type="button" id="goal-reset-btn" class="btn btn-secondary">Reset Goal</button>
+                </div>
+              </form>
+
+              <p id="savings-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+            </div>
+          </div>
         </section>
 
         <section id="settings" class="module-placeholder" aria-labelledby="settings-heading">
@@ -315,7 +517,7 @@
     <footer class="site-footer">
       <div class="footer-inner">
         <p>&copy; <span id="current-year">2026</span> Money Tracker. Built with HTML, CSS &amp; Vanilla JavaScript.</p>
-        <p class="footer-note">Phase 2 &mdash; HTML Structure</p>
+        <p class="footer-note">Phase 6 &mdash; Advanced Financial Features</p>
       </div>
     </footer>
   </div>
