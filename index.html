@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Money Tracker - Personal finance management website built with HTML, CSS, and Vanilla JavaScript.">
+  <title>Money Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">&#36;</span>
+        <div>
+          <h1 class="brand-title">Money Tracker</h1>
+          <p class="brand-tagline">Personal Finance Management</p>
+        </div>
+      </div>
+
+      <nav class="site-nav" aria-label="Planned modules">
+        <ul class="nav-list">
+          <li><a class="nav-link is-active" href="#dashboard" aria-current="location">Dashboard</a></li>
+          <li><a class="nav-link" href="#income">Income</a></li>
+          <li><a class="nav-link" href="#expenses">Expenses</a></li>
+          <li><a class="nav-link" href="#transactions">Transactions</a></li>
+          <li><a class="nav-link" href="#categories">Categories</a></li>
+          <li><a class="nav-link" href="#reports">Reports</a></li>
+          <li><a class="nav-link" href="#savings">Savings</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container">
+      <section class="intro-banner" aria-labelledby="intro-heading">
+        <span class="phase-badge">Phase 1: Planning &amp; Initial Setup</span>
+        <h2 id="intro-heading" class="intro-title">Project Foundation Ready</h2>
+        <p class="intro-text">
+          This starter layout establishes the HTML5 structure, base stylesheet, and modular
+          JavaScript entry point for Money Tracker. Individual features will be built step by
+          step in upcoming phases using pure HTML, CSS, and Vanilla JavaScript.
+        </p>
+      </section>
+
+      <section class="modules-section" aria-labelledby="modules-heading">
+        <div class="section-header">
+          <h2 id="modules-heading" class="section-title">Planned Website Modules</h2>
+          <p class="section-subtitle">
+            Each section below is a placeholder defining the scope of Money Tracker.
+          </p>
+        </div>
+
+        <div class="modules-grid">
+          <article id="dashboard" class="module-card">
+            <div class="module-card-header">
+              <h3 class="module-title">Dashboard</h3>
+              <span class="status-tag">Planned</span>
+            </div>
+            <p class="module-description">
+              High-level financial overview showing total balance, monthly income, total expenses,
+              and recent activity at a glance.
+            </p>
+          </article>
+
+          <article id="income" class="module-card">
+            <div class="module-card-header">
+              <h3 class="module-title">Income</h3>
+              <span class="status-tag">Planned</span>
+            </div>
+            <p class="module-description">
+              Record and manage money received from salary, freelance work, investments, and other
+              income sources.
+            </p>
+          </article>
+
+          <article id="expenses" class="module-card">
+            <div class="module-card-header">
+              <h3 class="module-title">Expenses</h3>
+              <span class="status-tag">Planned</span>
+            </div>
+            <p class="module-description">
+              Log daily spending, track bills and recurring costs, and keep everyday expenses under
+              control.
+            </p>
+          </article>
+
+          <article id="transactions" class="module-card">
+            <div class="module-card-header">
+              <h3 class="module-title">Transactions</h3>
+              <span class="status-tag">Planned</span>
+            </div>
+            <p class="module-description">
+              Unified history of all income and expense entries with planned search, filtering,
+              editing, and deletion.
+            </p>
+          </article>
+
+          <article id="categories" class="module-card">
+            <div class="module-card-header">
+              <h3 class="module-title">Categories</h3>
+              <span class="status-tag">Planned</span>
+            </div>
+            <p class="module-description">
+              Organize transactions into clear groups such as Food, Transport, Rent, Utilities,
+              Health, and Entertainment.
+            </p>
+          </article>
+
+          <article id="reports" class="module-card">
+            <div class="module-card-header">
+              <h3 class="module-title">Reports</h3>
+              <span class="status-tag">Planned</span>
+            </div>
+            <p class="module-description">
+              Monthly and category-wise summaries to compare income versus spending and identify
+              financial trends.
+            </p>
+          </article>
+
+          <article id="savings" class="module-card">
+            <div class="module-card-header">
+              <h3 class="module-title">Savings</h3>
+              <span class="status-tag">Planned</span>
+            </div>
+            <p class="module-description">
+              Set personal savings goals, track contributions over time, and monitor progress
+              toward target amounts.
+            </p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="current-year">2026</span> Money Tracker. Built with HTML, CSS &amp; Vanilla JavaScript.</p>
+      <p class="footer-note">Phase 1 &mdash; Setup Complete</p>
+    </div>
+  </footer>
+</body>
+</html>
