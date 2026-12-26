@@ -1,8 +1,8 @@
 "use strict";
 
 /**
- * Money Tracker - Core Transaction Logic (Phase 4)
- * Pure Vanilla JavaScript - In-memory state (no database integration).
+ * Money Tracker - Core Transaction Logic & LocalStorage (Phase 5)
+ * Pure Vanilla JavaScript - Browser LocalStorage persistence (no backend/database).
  */
 
 /* --------------------------------------------------------------------------
@@ -11,9 +11,11 @@
 
 const APP_CONFIG = {
   name: "Money Tracker",
-  phase: 4,
-  version: "0.4.0",
+  phase: 5,
+  version: "0.5.0",
 };
+
+const STORAGE_KEY = "money_tracker_transactions";
 
 const TRANSACTION_TYPES = [
   { value: "income", label: "Income" },
@@ -29,7 +31,7 @@ const CATEGORIES = [
   "Other",
 ];
 
-// In-memory list of transactions (no database integration)
+// In-memory cache synced with LocalStorage
 let transactions = [];
 let nextTransactionId = 1;
 
@@ -266,36 +268,142 @@ function calculateSummary(list) {
 }
 
 /* --------------------------------------------------------------------------
- * 5. State Mutations (Add & Delete)
+ * 5. LocalStorage Helpers
  * -------------------------------------------------------------------------- */
 
 /**
- * Adds a new transaction record to the list.
- * @param {object} data
+ * Checks whether a parsed object matches the expected transaction shape.
+ * Helps protect the UI from corrupted or manually altered LocalStorage data.
+ * @param {unknown} item
+ * @returns {boolean}
  */
-function addTransaction(data) {
-  const newTransaction = {
-    id: nextTransactionId++,
-    ...data,
-  };
+function isValidTransaction(item) {
+  if (!item || typeof item !== "object") return false;
 
-  transactions.push(newTransaction);
-  return newTransaction;
+  const hasValidId = Number.isInteger(item.id) && item.id > 0;
+  const hasValidType = TRANSACTION_TYPES.some((t) => t.value === item.type);
+  const hasValidAmount = typeof item.amount === "number" && Number.isFinite(item.amount) && item.amount > 0;
+  const hasValidCategory = typeof item.category === "string" && CATEGORIES.includes(item.category);
+  const hasValidDate = typeof item.date === "string" && item.date.trim() !== "";
+  const hasValidDescription = typeof item.description === "string" && item.description.trim() !== "";
+
+  return (
+    hasValidId &&
+    hasValidType &&
+    hasValidAmount &&
+    hasValidCategory &&
+    hasValidDate &&
+    hasValidDescription
+  );
 }
 
 /**
- * Deletes a transaction by its ID.
- * @param {number} id
- * @returns {boolean} True if a transaction was removed.
+ * Determines the next safe numeric ID based on existing saved transactions.
+ * Prevents duplicate IDs after reloading the browser.
+ * @param {Array<object>} list
+ * @returns {number}
  */
-function deleteTransaction(id) {
-  const initialLength = transactions.length;
-  transactions = transactions.filter((transaction) => transaction.id !== id);
-  return transactions.length < initialLength;
+function getNextTransactionId(list) {
+  if (list.length === 0) return 1;
+  return Math.max(...list.map((item) => item.id)) + 1;
+}
+
+/**
+ * Safely saves the transactions array to LocalStorage using JSON.stringify().
+ * Never calls localStorage.clear() so unrelated browser data is untouched.
+ * @param {Array<object>} list
+ * @returns {boolean} True when saved successfully.
+ */
+function saveTransactions(list) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    return true;
+  } catch (error) {
+    console.error("Failed to save transactions to LocalStorage:", error);
+    return false;
+  }
+}
+
+/**
+ * Safely loads transactions from LocalStorage using JSON.parse().
+ * Returns an empty array when storage is missing, empty, or unreadable,
+ * without overwriting existing raw storage data.
+ * @returns {Array<object>}
+ */
+function loadTransactions() {
+  try {
+    const rawData = localStorage.getItem(STORAGE_KEY);
+    if (!rawData) {
+      return [];
+    }
+
+    const parsedData = JSON.parse(rawData);
+    if (!Array.isArray(parsedData)) {
+      console.warn("Saved transaction data is not a list; ignoring corrupted data.");
+      return [];
+    }
+
+    return parsedData.filter(isValidTransaction);
+  } catch (error) {
+    console.warn("Could not read transactions from LocalStorage:", error);
+    return [];
+  }
 }
 
 /* --------------------------------------------------------------------------
- * 6. Rendering Functions
+ * 6. State Mutations (Add & Delete)
+ * -------------------------------------------------------------------------- */
+
+/**
+ * Adds a new transaction and persists the updated list to LocalStorage.
+ * Rolls back in-memory state if saving fails.
+ * @param {object} data
+ * @returns {{ ok: true, transaction: object } | { ok: false, error: string }}
+ */
+function addTransaction(data) {
+  const newTransaction = {
+    id: nextTransactionId,
+    ...data,
+  };
+
+  const updatedList = [...transactions, newTransaction];
+  if (!saveTransactions(updatedList)) {
+    return {
+      ok: false,
+      error: "Could not save transaction to browser storage. Please check storage space.",
+    };
+  }
+
+  transactions = updatedList;
+  nextTransactionId += 1;
+  return { ok: true, transaction: newTransaction };
+}
+
+/**
+ * Deletes a transaction by its ID and updates LocalStorage.
+ * Keeps the existing list intact if saving fails.
+ * @param {number} id
+ * @returns {{ ok: boolean, error?: string }}
+ */
+function deleteTransaction(id) {
+  const updatedList = transactions.filter((transaction) => transaction.id !== id);
+  if (updatedList.length === transactions.length) {
+    return { ok: false, error: "Transaction not found." };
+  }
+
+  if (!saveTransactions(updatedList)) {
+    return {
+      ok: false,
+      error: "Could not update browser storage. Transaction was not deleted.",
+    };
+  }
+
+  transactions = updatedList;
+  return { ok: true };
+}
+
+/* --------------------------------------------------------------------------
+ * 7. Rendering Functions
  * -------------------------------------------------------------------------- */
 
 /**
@@ -400,7 +508,7 @@ function renderDashboard(elements) {
 }
 
 /* --------------------------------------------------------------------------
- * 7. Event Handlers & Existing Setup Helpers
+ * 8. Event Handlers & Existing Setup Helpers
  * -------------------------------------------------------------------------- */
 
 /**
@@ -417,7 +525,12 @@ function handleFormSubmit(event, elements) {
     return;
   }
 
-  addTransaction(result.data);
+  const saveResult = addTransaction(result.data);
+  if (!saveResult.ok) {
+    setFormFeedback(elements.feedback, saveResult.error, "error");
+    return;
+  }
+
   renderDashboard(elements);
 
   elements.form.reset();
@@ -427,13 +540,13 @@ function handleFormSubmit(event, elements) {
 
   setFormFeedback(
     elements.feedback,
-    `${capitalize(result.data.type)} of ${formatCurrency(result.data.amount)} added.`,
+    `${capitalize(result.data.type)} of ${formatCurrency(result.data.amount)} added and saved.`,
     "success"
   );
 }
 
 /**
- * Handles Delete button clicks via event delegation on the table body.
+ * Handles Delete button clicks via event delegation with user confirmation.
  * @param {MouseEvent} event
  * @param {ReturnType<typeof getElements>} elements
  */
@@ -444,10 +557,29 @@ function handleTableClick(event, elements) {
   const id = Number(deleteBtn.dataset.deleteId);
   if (!Number.isInteger(id)) return;
 
-  if (deleteTransaction(id)) {
-    renderDashboard(elements);
-    setFormFeedback(elements.feedback, "Transaction deleted.", "success");
+  const targetTransaction = transactions.find((item) => item.id === id);
+  if (!targetTransaction) return;
+
+  const confirmMessage = [
+    "Are you sure you want to delete this transaction?",
+    "",
+    `${targetTransaction.description} (${capitalize(targetTransaction.type)} - ${formatCurrency(targetTransaction.amount)})`,
+    "",
+    "This action cannot be undone.",
+  ].join("\n");
+
+  if (!window.confirm(confirmMessage)) {
+    return;
   }
+
+  const deleteResult = deleteTransaction(id);
+  if (!deleteResult.ok) {
+    setFormFeedback(elements.feedback, deleteResult.error, "error");
+    return;
+  }
+
+  renderDashboard(elements);
+  setFormFeedback(elements.feedback, "Transaction deleted.", "success");
 }
 
 /**
@@ -488,6 +620,10 @@ function initApp() {
   updateFooterYear(elements.yearElement);
   setupNavigationHighlight();
   syncFormOptions(elements);
+
+  // Load saved transactions from LocalStorage before any write occurs
+  transactions = loadTransactions();
+  nextTransactionId = getNextTransactionId(transactions);
   renderDashboard(elements);
 
   if (elements.form) {
